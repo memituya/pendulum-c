@@ -5,10 +5,15 @@
 #define WIDTH 900
 #define HEIGHT 600
 
+#define MASS_RADIUS 20
+#define LINE_THICKNESS 4
+#define L1 250
+
 void draw_pendulum(float l, Vector2 pos, float phi)
 {
     Vector2 end = (Vector2){pos.x + l * sinf(phi), pos.y + l * cosf(phi)};
-    DrawLineV(pos, end, WHITE);
+    DrawLineEx(pos, end, LINE_THICKNESS, WHITE);
+    DrawCircleV(end, MASS_RADIUS, RED);
 }
 
 int main(int argc, char *argv[])
@@ -21,7 +26,7 @@ int main(int argc, char *argv[])
     {
         BeginDrawing();
 
-        draw_pendulum(150.0f, start_pos, 0);
+        draw_pendulum(L1, start_pos, 18*DEG2RAD);
         EndDrawing();
     }
 
