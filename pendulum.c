@@ -1,5 +1,6 @@
 #include <math.h>
 #include <string.h>
+#include <time.h>
 #include <raylib.h>
 
 #define WIDTH 900
@@ -25,10 +26,11 @@ Vector2 get_end(Vector2 start, float l, float phi) {
 }
 
 void setup_values() {
+    SetRandomSeed(time(NULL));
     l1 = L1;
     l2 = L2;
-    phi1 = GetRandomValue(-90, 90)*DEG2RAD;
-    phi2 = GetRandomValue(-90, 90)*DEG2RAD;
+    phi1 = GetRandomValue(0, 360)*DEG2RAD;
+    phi2 = GetRandomValue(0, 360)*DEG2RAD;
     phi1_d = 0;
     phi2_d = 0;
     m1 = 1;
