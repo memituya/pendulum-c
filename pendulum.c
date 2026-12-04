@@ -8,9 +8,9 @@
 #define MASS_RADIUS 20
 #define LINE_THICKNESS 4
 #define L1 250
-#define L2 250
-#define G 1000
-#define TRACE_LEN 1000
+#define L2 200
+#define G 1900
+#define TRACE_LEN 100
 #define TRACE_THICKNESS 4
 
 int current_trace_length = 0;
@@ -20,23 +20,27 @@ float l1,l2,phi1,phi2,phi1_d,phi2_d,phi1_dd,phi2_dd,m1,m2;
 
 Vector2 s = (Vector2) {WIDTH/2, 0};
 
+Vector2 get_end(Vector2 start, float l, float phi) {
+    return (Vector2){start.x + l * sinf(phi), start.y + l * cosf(phi)};
+}
+
 void draw_pendulum(float l, Vector2 pos, float phi)
 {
-    Vector2 end = (Vector2){pos.x + l * sinf(phi), pos.y + l * cosf(phi)};
+    Vector2 end = get_end(pos, l, phi);
     DrawLineEx(pos, end, LINE_THICKNESS, WHITE);
     DrawCircleV(end, MASS_RADIUS, RED);
 }
 
 void draw_double_pendulum(Vector2 pos, float phi1, float phi2, float l1, float l2)
 {
-    Vector2 end_l1 = (Vector2){pos.x + l1 * sinf(phi1), pos.y + l1 * cosf(phi1)};
+    Vector2 end_l1 = get_end(pos, l1, phi1);
     // draw second pendulum first
-    draw_pendulum(l1, end_l1, phi2);
+    draw_pendulum(l2, end_l1, phi2);
     // draw first pendulum after
     draw_pendulum(l1, pos, phi1);
 
     // draw the trace
-    Vector2 end_l2 = (Vector2){pos.x + l2 * sinf(phi2), pos.y + l2 * cosf(phi2)};
+    Vector2 end_l2 = get_end(end_l1, l2, phi2);
 
     if (current_trace_length < TRACE_LEN) current_trace_length++;
     Vector2 trace_copy[TRACE_LEN];
@@ -47,8 +51,10 @@ void draw_double_pendulum(Vector2 pos, float phi1, float phi2, float l1, float l
     }
     trace[0] = end_l2;
 
+    Color color = RED;
     for (int i = 0; i < current_trace_length; i++) {
-        DrawRectangleV(trace[i], (Vector2){TRACE_THICKNESS, TRACE_THICKNESS}, RED);
+        color.a = (unsigned char) ((float) 0xFF * (1 - (float) i / (float)current_trace_length));
+        DrawRectangleV(trace[i], (Vector2){TRACE_THICKNESS, TRACE_THICKNESS}, color);
     }
 
 }
