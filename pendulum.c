@@ -24,6 +24,17 @@ Vector2 get_end(Vector2 start, float l, float phi) {
     return (Vector2){start.x + l * sinf(phi), start.y + l * cosf(phi)};
 }
 
+void setup_values() {
+    l1 = L1;
+    l2 = L2;
+    phi1 = GetRandomValue(-90, 90)*DEG2RAD;
+    phi2 = GetRandomValue(-90, 90)*DEG2RAD;
+    phi1_d = 0;
+    phi2_d = 0;
+    m1 = 1;
+    m2 = 1;
+}
+
 void draw_pendulum(float l, Vector2 pos, float phi)
 {
     Vector2 end = get_end(pos, l, phi);
@@ -77,18 +88,12 @@ int main(int argc, char *argv[])
 {
     InitWindow(WIDTH, HEIGHT, "Double Pendulum");
     SetTargetFPS(60);
-    l1 = L1;
-    l2 = L2;
-    phi1 = GetRandomValue(-90, 90)*DEG2RAD;
-    phi2 = GetRandomValue(-90, 90)*DEG2RAD;
-    phi1_d = 0;
-    phi2_d = 0;
-    m1 = 1;
-    m2 = 1;
+    setup_values();
 
     while (!WindowShouldClose())
     {
         tick_acceleration(GetFrameTime());
+        if (IsKeyPressed(KEY_SPACE)) setup_values();
         BeginDrawing();
         ClearBackground(BLACK);
         draw_double_pendulum(s, phi1, phi2, l1, l2);
