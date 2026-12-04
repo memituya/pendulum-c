@@ -17,43 +17,43 @@
 int current_trace_length = 0;
 Vector2 trace[TRACE_LEN];
 
-float l1,l2,phi1,phi2,phi1_d,phi2_d,phi1_dd,phi2_dd,m1,m2;
+float l1,l2,theta1,theta2,theta1_d,theta2_d,theta1_dd,theta2_dd,m1,m2;
 
 Vector2 s = (Vector2) {WIDTH/2, 0};
 
-Vector2 get_end(Vector2 start, float l, float phi) {
-    return (Vector2){start.x + l * sinf(phi), start.y + l * cosf(phi)};
+Vector2 get_end(Vector2 start, float l, float theta) {
+    return (Vector2){start.x + l * sinf(theta), start.y + l * cosf(theta)};
 }
 
 void setup_values() {
     SetRandomSeed(time(NULL));
     l1 = L1;
     l2 = L2;
-    phi1 = GetRandomValue(0, 360)*DEG2RAD;
-    phi2 = GetRandomValue(0, 360)*DEG2RAD;
-    phi1_d = 0;
-    phi2_d = 0;
+    theta1 = GetRandomValue(0, 360)*DEG2RAD;
+    theta2 = GetRandomValue(0, 360)*DEG2RAD;
+    theta1_d = 0;
+    theta2_d = 0;
     m1 = 1;
     m2 = 1;
 }
 
-void draw_pendulum(float l, Vector2 pos, float phi)
+void draw_pendulum(float l, Vector2 pos, float theta)
 {
-    Vector2 end = get_end(pos, l, phi);
+    Vector2 end = get_end(pos, l, theta);
     DrawLineEx(pos, end, LINE_THICKNESS, WHITE);
     DrawCircleV(end, MASS_RADIUS, RED);
 }
 
-void draw_double_pendulum(Vector2 pos, float phi1, float phi2, float l1, float l2)
+void draw_double_pendulum(Vector2 pos, float theta1, float theta2, float l1, float l2)
 {
-    Vector2 end_l1 = get_end(pos, l1, phi1);
+    Vector2 end_l1 = get_end(pos, l1, theta1);
     // draw second pendulum first
-    draw_pendulum(l2, end_l1, phi2);
+    draw_pendulum(l2, end_l1, theta2);
     // draw first pendulum after
-    draw_pendulum(l1, pos, phi1);
+    draw_pendulum(l1, pos, theta1);
 
     // draw the trace
-    Vector2 end_l2 = get_end(end_l1, l2, phi2);
+    Vector2 end_l2 = get_end(end_l1, l2, theta2);
 
     if (current_trace_length < TRACE_LEN) current_trace_length++;
     Vector2 trace_copy[TRACE_LEN];
@@ -74,16 +74,16 @@ void draw_double_pendulum(Vector2 pos, float phi1, float phi2, float l1, float l
 
 void tick_acceleration(float dt)
 {
-    phi1_dd = (-G*(2*m1+m2)*sinf(phi1) - m2*G*sinf(phi1-2*phi2) - 2*sinf(phi1-phi2)*m2*(phi2_d*phi2_d*l2 + phi1_d*phi1_d*l1*cosf(phi1-phi2))) / (l1 * (2*m1+m2-m2*cosf(2*phi1-2*phi2)));
-    phi2_dd = 2*sinf(phi1-phi2)*(phi1_d*phi1_d*l1*(m1+m2) + G*(m1+m2)*cos(phi1) + phi2_d*phi2_d*l1*m2*cosf(phi1-phi2)) / (l2 * (2*m1+m2-m2*cosf(2*phi1-2*phi2)));
+    theta1_dd = (-G*(2*m1+m2)*sinf(theta1) - m2*G*sinf(theta1-2*theta2) - 2*sinf(theta1-theta2)*m2*(theta2_d*theta2_d*l2 + theta1_d*theta1_d*l1*cosf(theta1-theta2))) / (l1 * (2*m1+m2-m2*cosf(2*theta1-2*theta2)));
+    theta2_dd = 2*sinf(theta1-theta2)*(theta1_d*theta1_d*l1*(m1+m2) + G*(m1+m2)*cos(theta1) + theta2_d*theta2_d*l1*m2*cosf(theta1-theta2)) / (l2 * (2*m1+m2-m2*cosf(2*theta1-2*theta2)));
 
     // angular velocity
-    phi1_d += phi1_dd * dt;
-    phi2_d += phi2_dd * dt;
+    theta1_d += theta1_dd * dt;
+    theta2_d += theta2_dd * dt;
 
     // angle itself
-    phi1 += phi1_d * dt;
-    phi2 += phi2_d * dt;
+    theta1 += theta1_d * dt;
+    theta2 += theta2_d * dt;
 }
 
 int main(int argc, char *argv[])
@@ -98,7 +98,7 @@ int main(int argc, char *argv[])
         if (IsKeyPressed(KEY_SPACE)) setup_values();
         BeginDrawing();
         ClearBackground(BLACK);
-        draw_double_pendulum(s, phi1, phi2, l1, l2);
+        draw_double_pendulum(s, theta1, theta2, l1, l2);
         EndDrawing();
     }
 
